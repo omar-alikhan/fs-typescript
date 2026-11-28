@@ -2,7 +2,15 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import patients from "../../services/patients";
 import { Patient } from "../../types";
-import { Box, Divider, Grid, Paper, Typography } from "@mui/material";
+import {
+  Box,
+  Divider,
+  Grid,
+  List,
+  ListItem,
+  Paper,
+  Typography,
+} from "@mui/material";
 
 const PatientDetailPage = () => {
   const { id } = useParams();
@@ -64,6 +72,32 @@ const PatientDetailPage = () => {
               <Typography variant="body1" sx={{ mb: 1 }}>
                 {patient.ssn}
               </Typography>
+            </Paper>
+          </Grid>
+          <Grid size={{ xs: 12, sm: 12 }}>
+            <Paper sx={{ px: 2, py: 1 }}>
+              <Typography variant="overline">Entries</Typography>
+              {patient.entries.map(entry => (
+                <div key={entry.id}>
+                  <Typography variant="h6" sx={{ mb: 1 }}>
+                    {entry.date}
+                  </Typography>
+                  <Typography
+                    key={entry.description}
+                    variant="body1"
+                    sx={{ mb: 1 }}
+                  >
+                    {entry.description}
+                  </Typography>
+                  <List sx={{ listStyleType: "disc", pl: 4 }}>
+                    {entry.diagnosisCodes?.map(code => (
+                      <ListItem sx={{ display: "list-item" }} key={code}>
+                        {code}
+                      </ListItem>
+                    ))}
+                  </List>
+                </div>
+              ))}
             </Paper>
           </Grid>
         </Grid>
