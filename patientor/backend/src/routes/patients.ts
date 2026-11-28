@@ -43,7 +43,7 @@ router.get("/", (_req, res: Response<NonSensitivePatient[]>) => {
   res.send(data);
 });
 
-router.get("/:id", (req, res: Response<Patient | undefined>) => {
+router.get("/:id", (req, res: Response<Patient>) => {
   const id = req.params.id;
   const patient = patientsService.getPatient(id);
   res.send(patient);
