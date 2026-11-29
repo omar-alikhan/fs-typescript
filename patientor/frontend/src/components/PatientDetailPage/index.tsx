@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import patients from "../../services/patients";
-import { Patient } from "../../types";
+import patientsService from "../../services/patients";
+import diagnosesService from "../../services/diagnoses";
+import { Diagnosis, Patient } from "../../types";
 import {
   Box,
   Divider,
@@ -15,18 +16,21 @@ import {
 const PatientDetailPage = () => {
   const { id } = useParams();
   const [patient, setPatient] = useState<Patient>();
+  const [diagnoses, setDiagnoses] = useState<Diagnosis[]>();
 
   useEffect(() => {
     if (!id) return;
     const fetchData = async () => {
-      const data = await patients.get(id);
-      setPatient(data);
+      const patientData = await patientsService.get(id);
+      const diagnosesData = await diagnosesService.getAll();
+      setDiagnoses(diagnosesData);
+      setPatient(patientData);
     };
 
     fetchData();
   });
 
-  if (!patient) {
+  if (!patient || !diagnoses) {
     return <p>Loading...</p>;
   }
 
@@ -92,7 +96,7 @@ const PatientDetailPage = () => {
                   <List sx={{ listStyleType: "disc", pl: 4 }}>
                     {entry.diagnosisCodes?.map(code => (
                       <ListItem sx={{ display: "list-item" }} key={code}>
-                        {code}
+                        {code} {diagnoses.find(d => d.code === code)?.name}
                       </ListItem>
                     ))}
                   </List>
