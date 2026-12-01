@@ -1,1 +1,20 @@
 GET http://localhost:3001/api/patients/d2773336-f723-11e9-8f0b-362b9e155667
+
+###
+
+POST http://localhost:3001/api/patients/d2773336-f723-11e9-8f0b-362b9e155667/entries
+Content-Type: application/json
+
+{
+    "date": "2030-08-05",
+    "type": "OccupationalHealthcare",
+    "specialist": "John Stein",
+    "employerName": "Google",
+    "diagnosisCodes": ["Z11.1", "Z22.2", "M99.9"],
+    "description":
+        "Patient got electrocuted by exposed wires in the datacenter. Very minor and will be fine! ",
+    "sickLeave": {
+        "startDate": "2030-08-05",
+        "endDate": "2030-08-28"
+    }
+}
