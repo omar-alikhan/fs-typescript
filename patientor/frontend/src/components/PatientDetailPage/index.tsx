@@ -3,15 +3,8 @@ import { useParams } from "react-router-dom";
 import patientsService from "../../services/patients";
 import diagnosesService from "../../services/diagnoses";
 import { Diagnosis, Patient } from "../../types";
-import {
-  Box,
-  Divider,
-  Grid,
-  List,
-  ListItem,
-  Paper,
-  Typography,
-} from "@mui/material";
+import { Box, Divider, Grid, Paper, Typography } from "@mui/material";
+import EntryDetails from "./EntryDetails";
 
 const PatientDetailPage = () => {
   const { id } = useParams();
@@ -28,7 +21,7 @@ const PatientDetailPage = () => {
     };
 
     fetchData();
-  });
+  }, []);
 
   if (!patient || !diagnoses) {
     return <p>Loading...</p>;
@@ -82,25 +75,7 @@ const PatientDetailPage = () => {
             <Paper sx={{ px: 2, py: 1 }}>
               <Typography variant="overline">Entries</Typography>
               {patient.entries.map(entry => (
-                <div key={entry.id}>
-                  <Typography variant="h6" sx={{ mb: 1 }}>
-                    {entry.date}
-                  </Typography>
-                  <Typography
-                    key={entry.description}
-                    variant="body1"
-                    sx={{ mb: 1 }}
-                  >
-                    {entry.description}
-                  </Typography>
-                  <List sx={{ listStyleType: "disc", pl: 4 }}>
-                    {entry.diagnosisCodes?.map(code => (
-                      <ListItem sx={{ display: "list-item" }} key={code}>
-                        {code} {diagnoses.find(d => d.code === code)?.name}
-                      </ListItem>
-                    ))}
-                  </List>
-                </div>
+                <EntryDetails key={entry.id} entry={entry} />
               ))}
             </Paper>
           </Grid>
