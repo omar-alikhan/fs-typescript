@@ -9,7 +9,8 @@ export type ValidationError = {
 
 // ---------- Primitives and enums ----------
 
-export const GenderSchema = z.enum(["male", "female", "other"]);
+export const Gender = ["male", "female", "other"];
+export const GenderSchema = z.enum(Gender);
 export type Gender = z.infer<typeof GenderSchema>;
 
 export const HealthCheckRating = {
@@ -26,6 +27,15 @@ export const HealthCheckRatingSchema = z.union([
   z.literal(HealthCheckRating.CriticalRisk),
 ]);
 export type HealthCheckRating = z.infer<typeof HealthCheckRatingSchema>;
+
+export const EntryType = {
+  HealthCheck: "HealthCheck",
+  OccupationalHealthcare: "OccupationalHealthcare",
+  Hospital: "Hospital",
+} as const;
+
+export const EntryTypeSchema = z.enum(EntryType);
+export type EntryType = z.infer<typeof EntryTypeSchema>;
 
 // ---------- Diagnosis ----------
 

@@ -22,7 +22,7 @@ interface GenderOption {
   label: string;
 }
 
-const genderOptions: GenderOption[] = Object.values(GenderSchema).map(v => ({
+const genderOptions: GenderOption[] = Object.values(Gender).map(v => ({
   value: v,
   label: v.toString(),
 }));
