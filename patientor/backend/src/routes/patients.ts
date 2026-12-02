@@ -42,9 +42,10 @@ const errorMiddleware = (
   next: NextFunction,
 ) => {
   if (error instanceof z.ZodError) {
-    res
-      .status(400)
-      .send(error.issues.map(issue => issue.message).join(" and "));
+    res.status(400).json({
+      message: "Validation failed",
+      issues: error.issues,
+    });
   } else {
     next(error);
   }

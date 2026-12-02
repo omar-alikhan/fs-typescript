@@ -1,20 +1,23 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import patientsService from "../../services/patients";
+import patientService from "../../services/patients";
 import diagnosesService from "../../services/diagnoses";
-import { Diagnosis, Patient } from "../../types";
+import { Diagnosis, NewEntry, Patient, ValidationError } from "../../types";
 import { Box, Divider, Grid, Paper, Typography } from "@mui/material";
 import EntryDetails from "./EntryDetails";
+import NewEntryForm from "./NewEntryForm";
+import axios from "axios";
 
 const PatientDetailPage = () => {
   const { id } = useParams();
   const [patient, setPatient] = useState<Patient>();
   const [diagnoses, setDiagnoses] = useState<Diagnosis[]>();
+  const [error, setError] = useState<string>("");
 
   useEffect(() => {
     if (!id) return;
     const fetchData = async () => {
-      const patientData = await patientsService.get(id);
+      const patientData = await patientService.get(id);
       const diagnosesData = await diagnosesService.getAll();
       setDiagnoses(diagnosesData);
       setPatient(patientData);
@@ -22,6 +25,33 @@ const PatientDetailPage = () => {
 
     fetchData();
   }, []);
+
+  const handleSubmit = async (entry: NewEntry) => {
+    try {
+      if (id) {
+        const addedEntry = await patientService.createEntry(id, entry);
+        setPatient(currentPatient =>
+          currentPatient
+            ? {
+                ...currentPatient,
+                entries: [...currentPatient.entries, addedEntry],
+              }
+            : currentPatient,
+        );
+      }
+    } catch (e: unknown) {
+      if (axios.isAxiosError<ValidationError>(e) && e.response) {
+        const { data } = e.response;
+        setError(
+          data.issues
+            .map(issue => `${issue.path.join(".")}: ${issue.message}`)
+            .join("; ") || data.message,
+        );
+      } else {
+        setError("Unrecognized axios error");
+      }
+    }
+  };
 
   if (!patient || !diagnoses) {
     return <p>Loading...</p>;
@@ -78,6 +108,13 @@ const PatientDetailPage = () => {
                 <EntryDetails key={entry.id} entry={entry} />
               ))}
             </Paper>
+          </Grid>
+          <Grid size={{ xs: 12, sm: 12 }}>
+            <NewEntryForm
+              onCancel={() => console.log("cancel")}
+              onSubmit={handleSubmit}
+              error={error}
+            ></NewEntryForm>
           </Grid>
         </Grid>
         <Divider sx={{ my: 3 }} />
