@@ -67,7 +67,7 @@ router.post(
   newPatientParser,
   (req: Request<unknown, unknown, NewPatient>, res: Response<NewPatient>) => {
     const addedPatient = patientsService.addPatient(req.body);
-    res.status(201).json(addedPatient);
+    res.json(addedPatient);
   },
 );
 
@@ -81,7 +81,7 @@ router.post(
       patientId,
       patientEntry,
     );
-    res.status(201).json(addedPatient);
+    res.json(addedPatient);
   },
 );
 
