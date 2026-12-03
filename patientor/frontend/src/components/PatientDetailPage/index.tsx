@@ -114,6 +114,7 @@ const PatientDetailPage = () => {
               onCancel={() => console.log("cancel")}
               onSubmit={handleSubmit}
               error={error}
+              diagnoses={diagnoses}
             ></NewEntryForm>
           </Grid>
         </Grid>

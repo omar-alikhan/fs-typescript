@@ -2,26 +2,31 @@ import {
   Alert,
   Box,
   Button,
+  Chip,
   FormControl,
   InputLabel,
   MenuItem,
+  OutlinedInput,
   Select,
   TextField,
   Typography,
 } from "@mui/material";
 import {
   assertNever,
+  Diagnosis,
   Discharge,
   EntryType,
   HealthCheckRating,
   type NewEntry,
 } from "../../types";
 import React, { useState } from "react";
+import _default from "@emotion/styled/base";
 
 interface NewEntryFormProps {
   onCancel: () => void;
   onSubmit: (values: NewEntry) => void;
   error: string | null;
+  diagnoses: Diagnosis[];
 }
 
 interface EntryTypeOption {
@@ -29,20 +34,37 @@ interface EntryTypeOption {
   label: string;
 }
 
+interface HealthCheckRatingOption {
+  value: HealthCheckRating;
+  label: string;
+}
+
 const entryTypeOptions: EntryTypeOption[] = Object.values(EntryType).map(v => ({
-  value: v,
   label: v
     .toString()
     .replace(/([A-Z])/g, " $1")
     .trim(),
+  value: v,
 }));
 
-const NewEntryForm = ({ onCancel, onSubmit, error }: NewEntryFormProps) => {
+const healthCheckRatingOptions: HealthCheckRatingOption[] = Object.entries(
+  HealthCheckRating,
+).map(([label, value]) => ({
+  label: label.replace(/([A-Z])/g, " $1").trim(),
+  value,
+}));
+
+const NewEntryForm = ({
+  onCancel,
+  onSubmit,
+  error,
+  diagnoses,
+}: NewEntryFormProps) => {
   // Shared state
   const [date, setDate] = useState("");
   const [description, setDescription] = useState("");
   const [specialist, setSpecialist] = useState("");
-  const [diagnosisCodes, setDiagnosisCodes] = useState("");
+  const [diagnosisCodes, setDiagnosisCodes] = useState<string[]>([]);
   const [type, setType] = useState<EntryType>("HealthCheck");
 
   // Healthcheck state
@@ -68,7 +90,7 @@ const NewEntryForm = ({ onCancel, onSubmit, error }: NewEntryFormProps) => {
           date,
           type,
           specialist,
-          diagnosisCodes: diagnosisCodes.split(","),
+          diagnosisCodes,
           description,
           healthCheckRating,
         };
@@ -80,7 +102,7 @@ const NewEntryForm = ({ onCancel, onSubmit, error }: NewEntryFormProps) => {
           date,
           type,
           specialist,
-          diagnosisCodes: diagnosisCodes.split(","),
+          diagnosisCodes,
           description,
           discharge,
         };
@@ -92,7 +114,7 @@ const NewEntryForm = ({ onCancel, onSubmit, error }: NewEntryFormProps) => {
           date,
           type,
           specialist,
-          diagnosisCodes: diagnosisCodes.split(","),
+          diagnosisCodes,
           description,
           employerName,
         };
@@ -106,7 +128,7 @@ const NewEntryForm = ({ onCancel, onSubmit, error }: NewEntryFormProps) => {
     setDate("");
     setDescription("");
     setSpecialist("");
-    setDiagnosisCodes("");
+    setDiagnosisCodes([]);
   };
 
   return (
@@ -115,7 +137,14 @@ const NewEntryForm = ({ onCancel, onSubmit, error }: NewEntryFormProps) => {
       onSubmit={addEntry}
       sx={{ border: "1px dashed", borderColor: "grey.500", p: 3, mb: 2 }}
     >
-      <FormControl>
+      <Typography variant="h6" gutterBottom>
+        New {entryTypeOptions.find(option => option.value === type)?.label}{" "}
+        Entry
+      </Typography>
+
+      {error && <Alert severity="error">{error}</Alert>}
+
+      <FormControl fullWidth>
         <InputLabel id="type-label">Type</InputLabel>
         <Select
           labelId="type-label"
@@ -123,26 +152,20 @@ const NewEntryForm = ({ onCancel, onSubmit, error }: NewEntryFormProps) => {
           value={type}
           label="Type"
           onChange={e => setType(e.target.value)}
-          fullWidth
         >
           {entryTypeOptions.map(option => (
             <MenuItem value={option.value}>{option.label}</MenuItem>
           ))}
         </Select>
       </FormControl>
-
-      <Typography variant="h6" gutterBottom>
-        New {type} Entry
-      </Typography>
-
-      {error && <Alert severity="error">{error}</Alert>}
-
       <TextField
         fullWidth
         required
         margin="dense"
         label="Date"
         value={date}
+        type="date"
+        slotProps={{ inputLabel: { shrink: true } }}
         onChange={e => setDate(e.target.value)}
       />
       <TextField
@@ -161,24 +184,63 @@ const NewEntryForm = ({ onCancel, onSubmit, error }: NewEntryFormProps) => {
         value={specialist}
         onChange={e => setSpecialist(e.target.value)}
       />
-      <TextField
+      {/* <TextField
         fullWidth
         margin="dense"
         label="Diagnosis Codes (comma-separated)"
         value={diagnosisCodes}
         onChange={e => setDiagnosisCodes(e.target.value)}
-      />
-      {type === EntryType.HealthCheck && (
-        <TextField
-          fullWidth
-          required
-          margin="dense"
-          label="Health Check Rating (0-3)"
-          value={healthCheckRating}
-          onChange={e =>
-            setHealthcheckRating(Number(e.target.value) as HealthCheckRating)
+      /> */}
+      <FormControl fullWidth margin="dense">
+        <InputLabel id="diagnosis-code-label">Diagnosis Code</InputLabel>
+        <Select
+          labelId="diagnosis-code-label"
+          id="diagnosis-code-multiple-select"
+          multiple
+          value={diagnosisCodes}
+          onChange={e => {
+            const value = e.target.value;
+            setDiagnosisCodes(
+              typeof value === "string" ? value.split(",") : value,
+            );
+          }}
+          input={
+            <OutlinedInput id="select-multiple-chip" label="Diagnosis Codes" />
           }
-        />
+          renderValue={selected => (
+            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
+              {selected.map(value => (
+                <Chip key={value} label={value} />
+              ))}
+            </Box>
+          )}
+        >
+          {diagnoses.map(d => (
+            <MenuItem key={d.code} value={d.code}>
+              {d.code} – {d.name}
+            </MenuItem>
+          ))}
+        </Select>
+      </FormControl>
+      {type === EntryType.HealthCheck && (
+        <FormControl fullWidth margin="dense">
+          <InputLabel id="healthcheck-rating-label">
+            Healthcheck Rating
+          </InputLabel>
+          <Select
+            labelId="healthcheck-rating-label"
+            id="healthcheck-rating-select"
+            value={healthCheckRating}
+            label="Healthcheck Rating"
+            onChange={e => setHealthcheckRating(e.target.value)}
+          >
+            {healthCheckRatingOptions.map(option => (
+              <MenuItem value={option.value}>
+                {option.value} – {option.label}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
       )}
       {type === EntryType.Hospital && (
         <>
@@ -186,8 +248,10 @@ const NewEntryForm = ({ onCancel, onSubmit, error }: NewEntryFormProps) => {
             fullWidth
             required
             margin="dense"
+            type="date"
             label="Discharge date"
             value={discharge.date}
+            slotProps={{ inputLabel: { shrink: true } }}
             onChange={e =>
               setDischarge(prev => ({ ...prev, date: e.target.value }))
             }
