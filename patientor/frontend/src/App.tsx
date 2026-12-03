@@ -44,7 +44,7 @@ const App = () => {
                 />
               }
             />
-            <Route path="/:id" element={<PatientDetailPage />} />
+            <Route path="/patients/:id" element={<PatientDetailPage />} />
           </Routes>
         </Container>
       </Router>

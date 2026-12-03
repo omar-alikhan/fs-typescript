@@ -64,7 +64,7 @@ const PatientDetailPage = () => {
           <Grid size={{ xs: 12, sm: 6 }}>
             <Paper sx={{ px: 2, py: 1 }}>
               <Typography variant="overline">Name</Typography>
-              <Typography variant="body1" sx={{ mb: 1 }}>
+              <Typography variant="h6" sx={{ mb: 1 }}>
                 {patient.name}
               </Typography>
             </Paper>

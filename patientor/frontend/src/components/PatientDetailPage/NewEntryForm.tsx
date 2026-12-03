@@ -184,13 +184,6 @@ const NewEntryForm = ({
         value={specialist}
         onChange={e => setSpecialist(e.target.value)}
       />
-      {/* <TextField
-        fullWidth
-        margin="dense"
-        label="Diagnosis Codes (comma-separated)"
-        value={diagnosisCodes}
-        onChange={e => setDiagnosisCodes(e.target.value)}
-      /> */}
       <FormControl fullWidth margin="dense">
         <InputLabel id="diagnosis-code-label">Diagnosis Code</InputLabel>
         <Select
@@ -281,7 +274,7 @@ const NewEntryForm = ({
 
       <Box sx={{ mt: 2, display: "flex", gap: 1 }}>
         <Button type="submit" variant="contained">
-          Add
+          Add New Entry
         </Button>
         <Button variant="outlined" onClick={onCancel}>
           Cancel
